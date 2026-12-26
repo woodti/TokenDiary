@@ -4,12 +4,20 @@ import TokenDiaryCore
 
 struct MenuPanel: View {
     @Environment(AppModel.self) private var model
+    @Environment(AppUpdater.self) private var updater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if let version = updater.pendingVersion {
+                HStack {
+                    Label("有新版本 \(version)", systemImage: "arrow.down.circle.fill").font(.callout)
+                    Spacer()
+                    Button("更新…") { open { updater.checkForUpdates() } }.controlSize(.small)
+                }
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.countsCacheReads ? "今天" : "今天（不含缓存读取）").font(.subheadline).foregroundStyle(.secondary)
                 Text(Display.tokens(model.total(model.today.total)))

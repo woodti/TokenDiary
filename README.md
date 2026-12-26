@@ -38,9 +38,9 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 brew install --cask woodti/tap/tokendiary
 ```
 
-或者从 [Releases](https://github.com/woodti/TokenDiary/releases/latest) 下载 DMG，把应用拖进“应用程序”。
+或者[下载 DMG](https://dl.woodui.com/tokendiary/TokenDiary.dmg)，把应用拖进“应用程序”。
 
-打开后会自动读取已有的使用记录，不用设置。
+打开后会自动读取已有的使用记录，不用设置。以后有新版本，应用里会提示，点一下就能更新。
 
 系统还没到 macOS 26？可以继续用旧版 [QuotaBar 0.2.8](https://github.com/woodti/TokenDiary/releases/tag/v0.2.8)，它只显示剩余额度。
 
@@ -54,6 +54,7 @@ brew install --cask woodti/tap/tokendiary
 | 生成分享卡片 | `⇧⌘S` |
 | 导出表格 | `⌘E` |
 | 不算缓存读取 | `⇧⌘K` |
+| 检查更新 | 菜单栏“Token 日记”→“检查更新…”，或在设置里 |
 
 **Codex 额度**会自动显示，前提是用 ChatGPT 账户登录过 Codex。
 
@@ -62,6 +63,8 @@ brew install --cask woodti/tap/tokendiary
 **Claude Code 额度**需要在“额度”页点一次“接入”，之后在终端里使用 Claude Code 时更新。只用 Claude 桌面版的话暂时看不到额度，用量统计不受影响。
 
 ## 常见问题
+
+**1.0.0 怎么更新？** 这一版还不能自己更新，请重新下载安装一次，或运行 `brew upgrade --cask tokendiary`。数据会保留。
 
 **金额是我实际花的钱吗？** 不是。它按官方 API 标准价折算，方便了解订阅值不值；没有公开价格的模型不会算进去。
 

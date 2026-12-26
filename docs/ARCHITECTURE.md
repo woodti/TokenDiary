@@ -1,6 +1,6 @@
 # 架构
 
-开源（MIT），免费，通过 GitHub Release DMG 和 Homebrew 分发。纯 Swift，无第三方依赖。
+开源（MIT），免费，通过 GitHub Release DMG 和 Homebrew 分发。纯 Swift，唯一的第三方依赖是界面层用来更新应用的 Sparkle。
 
 - `TokenDiaryCore`：日志解析、SQLite、统计、定价、额度。不依赖界面。
 - `TokenDiary`：SwiftUI 界面、菜单栏、分享卡片。
@@ -77,4 +77,16 @@ swift test
 open -n dist/TokenDiary.app --args --demo          # 虚构数据；加 --dark 深色，加 --panel 显示菜单栏面板
 ```
 
-发布：设置 `VERSION` 和 `NOTARY_PROFILE` 后运行 `build-app.sh`，会公证并生成 DMG。
+## 更新与发布
+
+- 界面层用 Sparkle（`AppUpdater`），Core 不依赖它。打包时只保留 arm64 和中英文，去掉沙盒才需要的 XPC 服务，主程序去掉调试符号（另存 `dist/*.dSYM`）。
+- 更新信息 `https://dl.woodui.com/tokendiary/appcast.xml` 和安装包都在 Cloudflare R2。应用按构建号（提交数）比较新旧。
+- 更新包要通过两道校验：`Resources/update-public-key.txt` 对应的 EdDSA 签名，以及同一个 Developer ID 签名。私钥只在钥匙串里（账户名 `com.woodui.tokendiary`），丢了就没法再给老版本推送更新，要备份，不能重新生成。
+- 后台自动查到更新时不弹窗，在菜单栏面板里提示。
+
+发版：
+
+1. 在 `docs/CHANGELOG.md` 写好这一版的说明并提交。
+2. `VERSION=x NOTARY_PROFILE=notary ./scripts/build-app.sh`，签名、公证、生成 DMG。
+3. 发 GitHub Release（只放 DMG），更新 Homebrew cask。
+4. `VERSION=x PUBLISH=1 ./scripts/publish-update.sh`，上传安装包并发布更新信息。

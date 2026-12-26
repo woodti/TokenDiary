@@ -9,9 +9,16 @@ let package = Package(
         .library(name: "TokenDiaryCore", targets: ["TokenDiaryCore"]),
         .executable(name: "TokenDiary", targets: ["TokenDiary"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1"),
+    ],
     targets: [
         .target(name: "TokenDiaryCore", linkerSettings: [.linkedLibrary("sqlite3")]),
-        .executableTarget(name: "TokenDiary", dependencies: ["TokenDiaryCore"]),
+        .executableTarget(
+            name: "TokenDiary",
+            dependencies: ["TokenDiaryCore", .product(name: "Sparkle", package: "Sparkle")],
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
         .testTarget(name: "TokenDiaryCoreTests", dependencies: ["TokenDiaryCore"]),
     ]
 )

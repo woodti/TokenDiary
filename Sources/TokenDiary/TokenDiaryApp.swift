@@ -5,6 +5,7 @@ import TokenDiaryCore
 struct TokenDiaryApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = AppModel.shared
+    @State private var updater = AppUpdater.shared
 
     var body: some Scene {
         Window("Token 日记", id: "main") {
@@ -13,16 +14,16 @@ struct TokenDiaryApp: App {
                 .frame(minWidth: 860, minHeight: 560)
         }
         .defaultSize(width: 1080, height: 780)
-        .commands { AppCommands(model: model) }
+        .commands { AppCommands(model: model, updater: updater) }
 
         MenuBarExtra {
-            MenuPanel().environment(model)
+            MenuPanel().environment(model).environment(updater)
         } label: {
             MenuBarLabel(model: model)
         }
         .menuBarExtraStyle(.window)
 
-        Settings { SettingsView().environment(model) }
+        Settings { SettingsView().environment(model).environment(updater) }
     }
 }
 
@@ -52,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func prepareScreenshots() {
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         guard CommandLine.arguments.contains("--panel") else { return }
-        let window = NSWindow(contentViewController: NSHostingController(rootView: MenuPanel().environment(AppModel.shared)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: MenuPanel().environment(AppModel.shared).environment(AppUpdater.shared)))
         window.title = "菜单栏面板"
         window.isReleasedWhenClosed = false
         window.orderFront(nil)
@@ -66,8 +67,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct AppCommands: Commands {
     @Bindable var model: AppModel
+    var updater: AppUpdater
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            if updater.isAvailable { CheckForUpdatesButton(updater: updater) }
+        }
         CommandGroup(replacing: .newItem) {}
         CommandGroup(replacing: .importExport) {
             Button("分享卡片…") { model.isSharing = true }.keyboardShortcut("s", modifiers: [.command, .shift])
