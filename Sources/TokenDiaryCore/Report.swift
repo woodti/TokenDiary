@@ -81,8 +81,9 @@ public struct Report: Sendable, Equatable {
     public var habit: (title: String, detail: String)? {
         guard total.messages >= 20 else { return nil }
         let all = Double(total.messages)
-        let night = Double(hours[22...].reduce(0, +) + hours[..<5].reduce(0, +)) / all
-        let morning = Double(hours[5..<10].reduce(0, +)) / all
+        func replies(_ range: Range<Int>) -> Double { Double(hours[range].reduce(0, +)) }
+        let night = (replies(22..<24) + replies(0..<5)) / all
+        let morning = replies(5..<10) / all
         let weekend = Double(weekendMessages) / all
         func percent(_ value: Double) -> String { value.formatted(.percent.precision(.fractionLength(0))) }
         if night >= 0.35 { return ("夜猫子", "\(percent(night)) 的对话在晚上 10 点以后") }

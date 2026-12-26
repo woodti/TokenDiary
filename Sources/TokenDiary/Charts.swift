@@ -66,8 +66,10 @@ struct UsageChart: View {
     }
 
     private func legend(_ points: [StackedPoint]) -> [ChartLegend.Entry] {
-        Dictionary(grouping: points, by: \.name).values.sorted { $0[0].order < $1[0].order }.map { group in
-            ChartLegend.Entry(name: group[0].name, color: group[0].color, value: Display.tokens(group.reduce(0) { $0 + $1.value }))
+        let groups: [[StackedPoint]] = Dictionary(grouping: points, by: \.name).values.sorted { $0[0].order < $1[0].order }
+        return groups.map { group in
+            let total: Int = group.reduce(0) { $0 + $1.value }
+            return ChartLegend.Entry(name: group[0].name, color: group[0].color, value: Display.tokens(total))
         }
     }
 

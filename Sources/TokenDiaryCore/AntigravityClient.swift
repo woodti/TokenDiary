@@ -30,13 +30,16 @@ public enum AntigravityClient {
     }()
 
     private static func running() -> [Hub] {
-        let manager = FileManager.default
-        return UsageEngine.antigravityHomes().flatMap { home in
-            (try? manager.contentsOfDirectory(at: home.appendingPathComponent("daemon"), includingPropertiesForKeys: nil)) ?? []
+        var hubs: [Hub] = []
+        for home in UsageEngine.antigravityHomes() {
+            let folder = home.appendingPathComponent("daemon")
+            let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            for file in files where file.lastPathComponent.hasPrefix("hub_") && file.pathExtension == "json" {
+                guard let data = try? Data(contentsOf: file), let hub = try? JSONDecoder().decode(Hub.self, from: data) else { continue }
+                if hub.pid > 0, (1...65535).contains(hub.httpPort), kill(hub.pid, 0) == 0 { hubs.append(hub) }
+            }
         }
-        .filter { $0.lastPathComponent.hasPrefix("hub_") && $0.pathExtension == "json" }
-        .compactMap { try? JSONDecoder().decode(Hub.self, from: Data(contentsOf: $0)) }
-        .filter { $0.pid > 0 && (1...65535).contains($0.httpPort) && kill($0.pid, 0) == 0 }
+        return hubs
     }
 }
 
