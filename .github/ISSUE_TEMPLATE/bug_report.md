@@ -20,6 +20,8 @@ assignees: ""
 
 - [ ] Codex
 - [ ] Claude Code
+- [ ] Antigravity / agy
+- [ ] OpenCode
 - [ ] 自定义额度文件
 
 ## 其他信息

@@ -22,6 +22,20 @@ final class Database {
         if let url { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path) }
     }
 
+    /// 只读打开别的工具的数据库。
+    init(reading url: URL) throws {
+        // 正常关闭的 WAL 库没有 -wal 文件，普通只读方式打不开；此时没人在写，按不可变文件读。
+        let live = FileManager.default.fileExists(atPath: url.path + "-wal")
+        var pointer: OpaquePointer?
+        let code = sqlite3_open_v2(url.absoluteString + (live ? "?mode=ro" : "?mode=ro&immutable=1"), &pointer, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil)
+        guard code == SQLITE_OK, let pointer else {
+            sqlite3_close(pointer)
+            throw UsageError("无法读取 \(url.lastPathComponent)（\(code)）")
+        }
+        handle = pointer
+        sqlite3_busy_timeout(handle, 1_000)
+    }
+
     deinit {
         statements.values.forEach { sqlite3_finalize($0) }
         sqlite3_close(handle)
@@ -61,6 +75,9 @@ final class Database {
         func int(_ column: Int32) -> Int { Int(sqlite3_column_int64(statement, column)) }
         func double(_ column: Int32) -> Double { sqlite3_column_double(statement, column) }
         func text(_ column: Int32) -> String { sqlite3_column_text(statement, column).map { String(cString: $0) } ?? "" }
+        func data(_ column: Int32) -> Data {
+            sqlite3_column_blob(statement, column).map { Data(bytes: $0, count: Int(sqlite3_column_bytes(statement, column))) } ?? Data()
+        }
         func optionalInt(_ column: Int32) -> Int? { sqlite3_column_type(statement, column) == SQLITE_NULL ? nil : int(column) }
     }
 

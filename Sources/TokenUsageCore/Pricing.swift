@@ -1,10 +1,11 @@
 import Foundation
 
 /// 官方 API 标准价（美元 / 百万 token）。订阅用户并不按这个付费，只用来折算“相当于多少钱”。
-/// 来源（2026-12-25 核对）：platform.claude.com/docs/en/about-claude/pricing、developers.openai.com/api/docs/pricing
+/// 来源（2026-12-25 核对）：platform.claude.com/docs/en/about-claude/pricing、developers.openai.com/api/docs/pricing、
+/// ai.google.dev/gemini-api/docs/pricing、api-docs.deepseek.com/quick_start/pricing
 public enum Pricing {
     /// 改价格表时加一，已存的记录会自动重算。
-    static let version = 1
+    static let version = 2
 
     struct Rate {
         var input, output, cacheRead, cacheWrite, cacheWriteLong: Double
@@ -45,7 +46,15 @@ public enum Pricing {
         "gpt-5.5": gpt(5, 30, read: 0.5), "gpt-5.4": gpt(2.5, 15, read: 0.25), "gpt-5.4-mini": flat(0.75, 4.5, read: 0.075),
         "gpt-5.4-nano": flat(0.2, 1.25, read: 0.02), "gpt-5.3-codex": flat(1.75, 14, read: 0.175),
         "gpt-5.2": flat(1.75, 14, read: 0.175), "gpt-5.1": flat(1.25, 10, read: 0.125),
+        // Gemini 4 的缓存写入到 2027-01-12 才单独收费，在那之前按普通输入算。
+        "gemini-4-carbon": flat(4, 20, read: 0.2), "gemini-4-neon": flat(3, 15, read: 0.15), "gemini-4-hydrogen": flat(1.5, 7.5, read: 0.075),
+        "gemini-helium": flat(1.5, 7.5, read: 0.075), "gemini-4-helium": flat(1.5, 7.5, read: 0.075),
+        "gemini-3.1-pro": gemini31Pro, "gemini-3.1-pro-preview": gemini31Pro,
+        "gemini-3.5-flash-lite": flat(0.3, 2.5, read: 0.03), "gemini-3.1-flash-lite": flat(0.25, 1.5, read: 0.025),
+        // 高峰价，非高峰时段减半。
+        "deepseek-v4.1-flash": flat(0.3, 1.2, read: 0.006), "deepseek-flash": flat(0.3, 1.2, read: 0.006), "deepseek-v4-pro": flat(1.32, 3.96, read: 0.044),
     ]
+    private static let gemini31Pro = Rate(input: 2, output: 12, cacheRead: 0.2, cacheWrite: 2, cacheWriteLong: 2, threshold: 200_000, long: [4, 18, 0.4, 4, 4])
 
     /// 价格表里没有的模型返回 nil，绝不当成免费。
     public static func cost(model: String, counts c: TokenCounts) -> Double? {

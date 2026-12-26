@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/icon.png" width="112" alt="Token 用量图标"></p>
 <h1 align="center">Token 用量 · TokenUsage</h1>
-<p align="center">看清 Claude Code 和 Codex 用了多少 token、花在哪、还剩多少额度。</p>
+<p align="center">看清 Claude Code、Codex、Antigravity 和 OpenCode 用了多少 token、花在哪、还剩多少额度。</p>
 
 ![主界面（演示数据）](docs/images/overview.png)
 
 ## 能看到什么
 
 - **用了多少**：今天、近 7 天、近 30 天或全部，按模型、项目、账号分开看，还能折算成 API 价格。
-- **还剩多少**：Claude Code 和 Codex 的剩余额度和重置时间，快用完时会标红。
+- **还剩多少**：Claude Code、Codex 和 Antigravity 的剩余额度和重置时间，快用完时会标红。
 - **用得多勤**：每日活跃热力图、连续使用天数。
 - **随时看一眼**：菜单栏直接显示今天的用量，或者最低剩余额度。
 - **晒一张图**：一键生成用量卡片，复制就能发。卡片不含账号信息，金额和项目名可以关掉。
@@ -15,6 +15,18 @@
 <img src="docs/images/card.png" width="300" alt="分享卡片（演示数据）">
 
 所有数据只存在这台 Mac 上，不需要注册，也不上传。日志以后被清理了，已经统计过的用量还在。
+
+## 支持的工具
+
+| 工具 | 用量 | 剩余额度 |
+| --- | --- | --- |
+| Claude Code（终端和 Claude 桌面版） | ✓ | 终端版 |
+| Claude Cowork 本地任务 | ✓ | — |
+| Codex | ✓ | ✓ |
+| Antigravity 和 agy | ✓ | 打开时 |
+| OpenCode | ✓ | — |
+
+Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token 数量，所以统计不到。
 
 ## 安装
 
@@ -35,13 +47,15 @@
 
 **Codex 额度**会自动显示，前提是用 ChatGPT 账户登录过 Codex。
 
+**Antigravity 额度**在 Antigravity 或 agy 打开时自动显示。
+
 **Claude Code 额度**需要在“额度”页点一次“接入”，之后在终端里使用 Claude Code 时更新。只用 Claude 桌面版的话暂时看不到额度，用量统计不受影响。
 
 ## 常见问题
 
 **金额是我实际花的钱吗？** 不是。它按官方 API 标准价折算，方便了解订阅值不值；没有公开价格的模型不会算进去。
 
-**为什么有“未知账号”？** 终端里的 Claude Code 不记录账号，安装本应用之前的记录没法判断属于谁，所以不猜。
+**为什么有“未知账号”？** 终端里的 Claude Code 不记录账号，安装本应用之前的记录没法判断属于谁，所以不猜。Antigravity 和 OpenCode 的记录里没有账号，各算作一个，可以自己改名。
 
 **以前用的是 QuotaBar？** 这是它的新版本，会自动带上原来的额度历史。Claude Code 需要重新接入一次。
 

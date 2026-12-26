@@ -48,6 +48,7 @@ enum LogParser {
         switch source {
         case .claude: ["\"usage\""]
         case .codex: ["\"token_count\"", "\"turn_context\"", "\"session_meta\""]
+        case .antigravity, .opencode: [] // 见 StoreReader
         }
     }
 
@@ -56,6 +57,7 @@ enum LogParser {
         return switch source {
         case .claude: claude(record)
         case .codex: codex(record, state: &state)
+        case .antigravity, .opencode: nil
         }
     }
 
@@ -109,7 +111,7 @@ enum LogParser {
                           session: state.session ?? "", account: state.account ?? "", counts: counts)
     }
 
-    private static func int(_ value: Any?) -> Int {
+    static func int(_ value: Any?) -> Int {
         guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return 0 }
         return max(0, number.intValue)
     }

@@ -29,7 +29,7 @@ struct StackedPoint: Identifiable {
         var result: [Key: StackedPoint] = [:]
         for point in report.points {
             let group = switch grouping {
-            case .source: (name: point.source.name, color: point.source.color, order: point.source == .claude ? 0 : 1)
+            case .source: (name: point.source.name, color: point.source.color, order: UsageSource.allCases.firstIndex(of: point.source) ?? 0)
             case .model: model.modelGroup(point.model)
             case .account: model.accountGroup(point.account)
             }

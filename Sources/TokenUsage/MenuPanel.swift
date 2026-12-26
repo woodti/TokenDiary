@@ -18,8 +18,9 @@ struct MenuPanel: View {
                 if model.today.total.cost > 0 {
                     Text("API 价约 \(Display.dollars(model.today.total.cost))").font(.callout).foregroundStyle(.secondary)
                 }
-                HStack(spacing: 14) {
-                    ForEach(UsageSource.allCases) { source in
+                let used = UsageSource.allCases.filter { model.total(model.today.bySource[$0] ?? TokenCounts()) > 0 }
+                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 4) {
+                    ForEach(used) { source in
                         HStack(spacing: 5) {
                             Circle().fill(source.color).frame(width: 7, height: 7)
                             Text(source.name).foregroundStyle(.secondary)
@@ -28,6 +29,7 @@ struct MenuPanel: View {
                     }
                 }
                 .font(.caption)
+                .padding(.top, 6)
             }
             Chart(StackedPoint.make(model.week, by: .source, model: model)) { point in
                 BarMark(x: .value("日期", point.date, unit: .day), y: .value("用量", point.value), width: .ratio(0.7))

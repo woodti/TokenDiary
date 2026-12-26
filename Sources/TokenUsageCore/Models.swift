@@ -1,12 +1,14 @@
 import Foundation
 
 public enum UsageSource: String, Codable, CaseIterable, Sendable, Identifiable {
-    case claude, codex
+    case claude, codex, antigravity, opencode
     public var id: String { rawValue }
     public var name: String {
         switch self {
         case .claude: "Claude Code"
         case .codex: "Codex"
+        case .antigravity: "Antigravity"
+        case .opencode: "OpenCode"
         }
     }
 }
@@ -98,6 +100,8 @@ public enum Display {
     /// claude-opus-5-6 → Opus 5.6；其他模型保留原名。
     public static func model(_ raw: String) -> String {
         if raw.hasPrefix("gpt-") { return "GPT-" + raw.dropFirst(4).split(separator: "-").map(\.capitalized).joined(separator: " ") }
+        if raw.hasPrefix("gemini-") { return raw.split(separator: "-").map(\.capitalized).joined(separator: " ") }
+        if raw.hasPrefix("deepseek-") { return "DeepSeek " + raw.dropFirst(9).split(separator: "-").map(\.capitalized).joined(separator: " ") }
         guard raw.hasPrefix("claude-") else { return raw == "unknown" ? "未知模型" : raw }
         var words: [String] = [], version: [String] = []
         for part in raw.dropFirst("claude-".count).split(separator: "-").map(String.init) {

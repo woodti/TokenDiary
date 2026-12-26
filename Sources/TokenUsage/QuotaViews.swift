@@ -8,13 +8,14 @@ struct QuotaSection: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16, alignment: .top)], alignment: .leading, spacing: 16) {
             card("claude") { claudeSetup }
             card("codex") { codexSetup }
+            if model.usesAntigravity || model.quotas.contains(where: { $0.id == "antigravity" }) { card("antigravity") { antigravitySetup } }
             ForEach(model.quotas.filter { $0.id.hasPrefix("custom:") }) { QuotaCard(snapshot: $0) }
         }
     }
 
     @ViewBuilder private func card(_ id: String, @ViewBuilder empty: () -> some View) -> some View {
         if let snapshot = model.quotas.first(where: { $0.id == id }) {
-            QuotaCard(snapshot: snapshot, error: id == "codex" ? model.codexError : nil)
+            QuotaCard(snapshot: snapshot, error: id == "codex" ? model.codexError : id == "antigravity" ? model.antigravityError : nil)
         } else {
             VStack(alignment: .leading, spacing: 10) { empty() }
                 .font(.callout)
@@ -33,6 +34,11 @@ struct QuotaSection: View {
             Button(model.bridge == .movedAway ? "重新接入" : "接入 Claude Code") { model.connectClaude() }
                 .buttonStyle(.glass)
         }
+    }
+
+    @ViewBuilder private var antigravitySetup: some View {
+        Text("Antigravity").fontWeight(.medium)
+        Text(model.antigravityError ?? "打开 Antigravity 或 agy 后，几分钟内会显示额度。用量统计不受影响。").foregroundStyle(.secondary)
     }
 
     @ViewBuilder private var codexSetup: some View {

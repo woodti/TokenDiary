@@ -7,6 +7,7 @@ public actor UsageEngine {
         public var url: URL
         /// 这批日志所属的配置目录，用来读取当前登录的是哪个账号。
         public var home: URL?
+        var isCowork: Bool { url.lastPathComponent == "local-agent-mode-sessions" }
         public init(source: UsageSource, url: URL, home: URL? = nil) { self.source = source; self.url = url; self.home = home }
     }
 
@@ -57,8 +58,19 @@ public actor UsageEngine {
         }
         let claude = unique([folder("CLAUDE_CONFIG_DIR", ".claude"), home.appendingPathComponent(".claude")] + siblings(".claude", containing: "projects"))
         let codex = unique([folder("CODEX_HOME", ".codex"), home.appendingPathComponent(".codex")] + siblings(".codex", containing: "sessions"))
+        let cowork = ["Claude", "Claude-3p"].map { home.appendingPathComponent("Library/Application Support/\($0)/local-agent-mode-sessions") }
+        let data = environment["XDG_DATA_HOME"].map { URL(fileURLWithPath: $0) } ?? home.appendingPathComponent(".local/share")
         return claude.map { LogRoot(source: .claude, url: $0.appendingPathComponent("projects"), home: $0) }
             + codex.flatMap { home in ["sessions", "archived_sessions"].map { LogRoot(source: .codex, url: home.appendingPathComponent($0), home: home) } }
+            + cowork.map { LogRoot(source: .claude, url: $0) }
+            + antigravityHomes().map { LogRoot(source: .antigravity, url: $0.appendingPathComponent("conversations")) }
+            + [LogRoot(source: .opencode, url: data.appendingPathComponent("opencode"))]
+    }
+
+    /// 桌面应用、agy 和 IDE 各有一个目录：~/.gemini/antigravity、antigravity-cli、antigravity-ide。
+    static func antigravityHomes() -> [URL] {
+        let gemini = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini")
+        return ["antigravity", "antigravity-cli", "antigravity-ide"].map { gemini.appendingPathComponent($0) }
     }
 
     /// 返回新增的回复数。读不了的单个文件会跳过，下次再试。
@@ -73,21 +85,32 @@ public actor UsageEngine {
         claudeAccounts.reload()
         for root in roots {
             let login = try root.source == .claude ? currentLogin(root) : nil
-            for (url, size, mtime) in Self.logs(in: root.url) {
+            for (url, size, mtime) in Self.logs(in: root) {
                 let previous = known[url.path]
                 if let previous, previous.size == size, previous.mtime == mtime { continue }
                 // 文件变短说明被重写过，从头读；重复的回复靠主键去掉。
+                if root.source == .antigravity || root.source == .opencode {
+                    guard let result = try? StoreReader.read(url, source: root.source, from: previous?.offset ?? 0) else { continue }
+                    try database.transaction {
+                        added += try insert(result.events, login: nil)
+                        try save(file: url, size, mtime, result.offset, "")
+                    }
+                    continue
+                }
                 let resume = previous.flatMap { $0.offset <= size ? $0 : nil }
                 var state = resume.flatMap { try? JSONDecoder().decode(ParserState.self, from: Data($0.state.utf8)) } ?? ParserState()
                 var events: [UsageEvent] = []
                 guard let offset = try? LineReader.read(url, from: UInt64(resume?.offset ?? 0), containing: LogParser.needles(for: root.source), body: { line in
-                    if let event = LogParser.parse(line, source: root.source, state: &state) { events.append(event) }
+                    if var event = LogParser.parse(line, source: root.source, state: &state) {
+                        // Cowork 的工作目录是每次任务的临时沙盒，不是项目。
+                        if root.isCowork { event.directory = "Cowork" }
+                        events.append(event)
+                    }
                 }) else { continue }
                 let saved = String(decoding: try JSONEncoder().encode(state), as: UTF8.self)
                 try database.transaction {
                     added += try insert(events, login: login)
-                    try database.execute("INSERT OR REPLACE INTO files (path, size, mtime, offset, state) VALUES (?, ?, ?, ?, ?)",
-                                         [url.path, size, mtime, Int(offset), saved])
+                    try save(file: url, size, mtime, Int(offset), saved)
                 }
             }
         }
@@ -98,6 +121,10 @@ public actor UsageEngine {
             try database.execute("UPDATE events SET account = ? WHERE session = ? AND account = ''", [account, session])
         }
         return added
+    }
+
+    private func save(file: URL, _ size: Int, _ mtime: Double, _ offset: Int, _ state: String) throws {
+        try database.execute("INSERT OR REPLACE INTO files (path, size, mtime, offset, state) VALUES (?, ?, ?, ?, ?)", [file.path, size, mtime, offset, state])
     }
 
     private typealias Login = (id: String, since: Date)
@@ -131,11 +158,18 @@ public actor UsageEngine {
             if account.isEmpty, event.source == .claude {
                 account = claudeAccounts.bySession[event.session] ?? login.flatMap { event.date >= $0.since ? $0.id : nil } ?? ""
             }
-            if !account.isEmpty, seen.insert(account).inserted { try remember(account, source: event.source) }
+            if !account.isEmpty, seen.insert(account).inserted {
+                // 这些工具的记录里没有账号，整个来源算一个。
+                try remember(account, source: event.source, label: account == event.source.rawValue ? event.source.name : "")
+            }
             added += try database.execute("""
-                INSERT OR IGNORE INTO events (key, ts, source, model, project, session, account,
+                INSERT INTO events (key, ts, source, model, project, session, account,
                     input, output, cache_read, cache_write, cache_write_long, reasoning, cost)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (key) DO UPDATE SET input = excluded.input, output = excluded.output, cache_read = excluded.cache_read,
+                    cache_write = excluded.cache_write, reasoning = excluded.reasoning, cost = excluded.cost
+                WHERE source IN ('antigravity', 'opencode')
+                    AND excluded.input + excluded.output + excluded.cache_read + excluded.cache_write > input + output + cache_read + cache_write
                 """, [event.key, Int(event.date.timeIntervalSince1970), event.source.rawValue, event.model, projects.project(for: event.directory),
                       event.session, account, c.input, c.output, c.cacheRead, c.cacheWrite, c.cacheWriteLong, c.reasoning,
                       Pricing.cost(model: event.model, counts: c)])
@@ -158,13 +192,30 @@ public actor UsageEngine {
         try database.execute("UPDATE accounts SET alias = ? WHERE id = ?", [alias.trimmingCharacters(in: .whitespacesAndNewlines), id])
     }
 
-    private static func logs(in root: URL) -> [(URL, Int, Double)] {
+    private static func logs(in root: LogRoot) -> [(URL, Int, Double)] {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
-        guard let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: Array(keys)) else { return [] }
-        return files.compactMap { item in
-            guard let url = item as? URL, url.pathExtension == "jsonl", let values = try? url.resourceValues(forKeys: keys),
-                  values.isRegularFile == true else { return nil }
+        func entry(_ url: URL) -> (URL, Int, Double)? {
+            guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true else { return nil }
             return (url, values.fileSize ?? 0, values.contentModificationDate?.timeIntervalSince1970 ?? 0)
+        }
+        if root.source == .antigravity || root.source == .opencode {
+            let files = (try? FileManager.default.contentsOfDirectory(at: root.url, includingPropertiesForKeys: nil)) ?? []
+            return files.filter { $0.pathExtension == "db" && (root.source == .antigravity || $0.lastPathComponent.hasPrefix("opencode")) }.compactMap { url in
+                // 新内容先写进 -wal，只看主文件会漏掉更新。
+                guard let main = entry(url) else { return nil }
+                let wal = entry(URL(fileURLWithPath: url.path + "-wal"))
+                return (url, main.1 + (wal?.1 ?? 0), max(main.2, wal?.2 ?? 0))
+            }
+        }
+        guard let files = FileManager.default.enumerator(at: root.url, includingPropertiesForKeys: Array(keys)) else { return [] }
+        return files.compactMap { item in
+            guard let url = item as? URL else { return nil }
+            if root.isCowork {
+                // 任务目录里可能有用户的大文件夹，只找会话记录。
+                if ["node_modules", ".git"].contains(url.lastPathComponent) || (files.level > 8 && !url.path.contains("/.claude/")) { files.skipDescendants() }
+                guard url.path.contains("/.claude/projects/") else { return nil }
+            }
+            return url.pathExtension == "jsonl" ? entry(url) : nil
         }
     }
 
@@ -247,13 +298,15 @@ public actor UsageEngine {
             for index in 0..<(busy + random(0...16)) {
                 let date = start.addingTimeInterval(Double(random(9 * 3600...24 * 3600 - 1)))
                 guard date <= now else { continue }
-                let codex = random(0...9) < 3
-                let model = codex ? ["gpt-6.2-sol", "gpt-5.3-codex"][random(0...3) / 3] : ["claude-opus-5-6", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"][random(0...3)]
+                let pick = random(0...19)
+                let source: UsageSource = pick < 6 ? .codex : pick < 10 ? .antigravity : pick < 11 ? .opencode : .claude
+                let codex = source != .claude
+                let model = source == .antigravity ? "gemini-4-neon" : source == .opencode ? "deepseek-v4.1-flash" : codex ? ["gpt-6.2-sol", "gpt-5.3-codex"][random(0...3) / 3] : ["claude-opus-5-6", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"][random(0...3)]
                 let work = random(0...9) < 4
                 let written = codex ? 0 : random(4_000...60_000)
                 events.append(UsageEvent(
-                    key: "demo:\(day):\(index)", date: date, source: codex ? .codex : .claude, model: model, directory: folders[min(random(0...4), random(0...4))],
-                    session: "demo-\(day)-\(index / 6)", account: codex ? "demo-codex" : work ? "demo-work" : "demo-home",
+                    key: "demo:\(day):\(index)", date: date, source: source, model: model, directory: folders[min(random(0...4), random(0...4))],
+                    session: "demo-\(day)-\(index / 6)", account: source == .codex ? "demo-codex" : codex ? source.rawValue : work ? "demo-work" : "demo-home",
                     counts: TokenCounts(input: random(800...9_000), output: random(2_000...26_000), cacheRead: random(120_000...900_000), cacheWrite: written,
                                         cacheWriteLong: written, reasoning: codex ? random(200...1_500) : 0, messages: 1)))
             }

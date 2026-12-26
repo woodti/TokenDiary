@@ -55,6 +55,7 @@ final class AppModel {
     private(set) var quotas: [QuotaSnapshot] = []
     private(set) var quotaHistory: [QuotaSample] = []
     private(set) var codexError: String?
+    private(set) var antigravityError: String?
     private(set) var isRefreshing = false
     private(set) var bridge = ClaudeBridge.Status.notConnected
     private(set) var now = Date()
@@ -104,7 +105,7 @@ final class AppModel {
         }
     }
 
-    /// 日志每分钟增量扫一次；Codex 额度要启动一次它的程序，每 5 分钟查一次。
+    /// 日志每分钟增量扫一次；额度每 5 分钟问一次 Codex 和 Antigravity。
     func refresh(quota force: Bool = false) async {
         guard let engine, !isRefreshing else { return }
         isRefreshing = true
@@ -113,20 +114,32 @@ final class AppModel {
         await update()
         guard !isDemo else { quotas = Self.demoQuotas(); return }
         bridge = Bundle.main.executablePath.map { ClaudeBridge.status(executable: $0) } ?? .notConnected
-        quotas = quotas.filter { $0.id == "codex" } + Storage.standard.localQuotas()
+        let asked = ["codex", "antigravity"]
+        quotas = quotas.filter { asked.contains($0.id) } + Storage.standard.localQuotas()
         if force || Date().timeIntervalSince(lastQuotaCheck) >= 300 {
             lastQuotaCheck = Date()
             let path = codexPath
             switch await Task.detached(operation: { Result { try CodexClient.fetch(path: path) } }).value {
-            case .success(let snapshot):
-                quotas = [snapshot] + quotas.filter { $0.id != "codex" }
-                codexError = nil
+            case .success(let snapshot): replace(snapshot); codexError = nil
             case .failure(let error): codexError = error.localizedDescription
             }
+            do {
+                if let snapshot = try await AntigravityClient.fetch() { replace(snapshot) }
+                antigravityError = nil
+            } catch { antigravityError = error.localizedDescription }
         }
         for snapshot in quotas { try? await engine.record(snapshot) }
         await update()
     }
+
+    private func replace(_ snapshot: QuotaSnapshot) {
+        let order = ["claude", "codex", "antigravity"]
+        quotas = (quotas.filter { $0.id != snapshot.id } + [snapshot]).sorted {
+            (order.firstIndex(of: $0.id) ?? order.count, $0.name) < (order.firstIndex(of: $1.id) ?? order.count, $1.name)
+        }
+    }
+
+    var usesAntigravity: Bool { accounts.contains { $0.source == .antigravity } }
 
     private func reload() { Task { await update() } }
 
@@ -234,6 +247,10 @@ final class AppModel {
                 QuotaWindow(id: "5h", label: "5 小时", usedPercent: 84, resetsAt: now.addingTimeInterval(4_500)),
                 QuotaWindow(id: "7d", label: "7 天", usedPercent: 22, resetsAt: now.addingTimeInterval(410_000)),
             ]),
+            QuotaSnapshot(id: "antigravity", name: "Antigravity", windows: [
+                QuotaWindow(id: "5h", label: "Gemini · 5 小时", usedPercent: 35, resetsAt: now.addingTimeInterval(9_000)),
+                QuotaWindow(id: "7d", label: "Gemini · 7 天", usedPercent: 12, resetsAt: now.addingTimeInterval(330_000)),
+            ]),
         ]
     }
 }
@@ -243,12 +260,16 @@ extension UsageSource {
         switch self {
         case .claude: .orange
         case .codex: .blue
+        case .antigravity: .green
+        case .opencode: .indigo
         }
     }
     var symbol: String {
         switch self {
         case .claude: "sparkle"
         case .codex: "terminal"
+        case .antigravity: "arrow.up.forward.circle"
+        case .opencode: "chevron.left.forwardslash.chevron.right"
         }
     }
 }

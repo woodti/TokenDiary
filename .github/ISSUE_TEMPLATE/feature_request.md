@@ -18,6 +18,8 @@ assignees: ""
 
 - [ ] Codex
 - [ ] Claude Code
+- [ ] Antigravity / agy
+- [ ] OpenCode
 - [ ] 其他数据源
 - [ ] 看板或界面
 - [ ] 安装和更新

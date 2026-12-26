@@ -78,7 +78,7 @@ private struct EmptyUsage: View {
         ContentUnavailableView {
             Label("这段时间没有用量", systemImage: "chart.bar")
         } description: {
-            Text("用过 Claude Code 或 Codex 后，这里会自动出现统计。")
+            Text("用过 Claude Code、Codex、Antigravity 或 OpenCode 后，这里会自动出现统计。")
         } actions: {
             if model.filter.isActive { Button("清除筛选") { model.filter = UsageFilter() } }
             else if model.range != .all { Button("看全部时间") { model.range = .all } }
@@ -322,7 +322,7 @@ private struct BreakdownPage: View {
                 TableColumn("占比", value: \.share) { row in
                     HStack(spacing: 8) {
                         Bar(fraction: row.share, color: .accentColor).frame(minWidth: 30)
-                        Text(row.share.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit().frame(width: 36, alignment: .trailing)
+                        Text(row.share.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit().fixedSize().frame(width: 42, alignment: .trailing)
                     }
                 }
                 .width(min: 80, ideal: 120)

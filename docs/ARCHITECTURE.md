@@ -13,6 +13,17 @@
 | --- | --- | --- |
 | Claude Code | `~/.claude*/projects/**/*.jsonl` | 消息 ID + 请求 ID。一条回复会写多行，恢复会话还会跨文件复制 |
 | Codex | `~/.codex*/{sessions,archived_sessions}/**/*.jsonl` | 时间戳 + 累计值 + 本次用量。累计值没变的 `token_count` 不算 |
+| Claude Cowork | `~/Library/Application Support/Claude{,-3p}/local-agent-mode-sessions/**/.claude/projects/` | 同 Claude Code，项目统一记为 Cowork |
+| Antigravity | `~/.gemini/antigravity{,-cli,-ide}/conversations/*.db` | 回复 ID |
+| OpenCode | `~/.local/share/opencode/opencode*.db` | 消息创建时间 + 模型 |
+
+读 SQLite 来源（`StoreReader`）要注意：
+
+- Antigravity 分叉会话时会整段复制历史，同一次调用最多见过 23 份，**不能按“会话 + 回复 ID”去重**。所属会话取记录里的 `cascade_id`。
+- 会话正常关闭后没有 `-wal` 文件，普通只读方式打不开，要加 `immutable=1`。
+- 新内容先写进 `-wal`，判断文件有没有变化要把它一起算上。
+- 正在生成的调用可能先写一部分，同一主键出现更大的数值时更新。
+- Antigravity 的 protobuf 字段号是逆向得到的，见 `StoreReaders.swift`；旧版加密的 `.pb` 会话读不了。
 
 口径：`input` 不含缓存，`output` 含推理，总量 = 输入 + 输出 + 缓存读取 + 缓存写入。
 
@@ -20,6 +31,7 @@
 
 - Codex：`session_meta.creator_account_id`。
 - Claude：桌面版按 `~/Library/Application Support/Claude/claude-code-sessions/<账号>/<组织>/` 里的 `cliSessionId` 对应；终端会话从应用第一次看到当前登录账号起算，更早的记为未知。
+- Antigravity、OpenCode：记录里没有账号，整个来源算一个。
 - Claude 日志 `api-request.account` 每个会话一个值，不是账号，不能用。
 
 ### 定价
@@ -29,6 +41,7 @@
 ### 额度
 
 - Codex：短暂启动 `codex app-server`，调用 `account/rateLimits/read`，每 5 分钟一次。
+- Antigravity：读 `~/.gemini/*/daemon/hub_*.json` 找到正在运行的本机服务，只向 127.0.0.1 请求 `RetrieveUserQuotaSummary`。
 - Claude：官方 `statusLine` 命令传入的 `rate_limits`。用户点接入才改 `settings.json`，改前备份，并转发原有的状态栏命令。
 - 自定义：`Providers/*.json`，格式见下。
 - 超过 15 分钟没更新的额度标为旧数据，过了重置时间不自行假设恢复。
