@@ -32,7 +32,7 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 
 需要 Apple 芯片的 Mac，macOS 26 或更新版本。
 
-从 [Releases](https://github.com/woodti/QuotaBar/releases/latest) 下载 DMG，把应用拖进“应用程序”。打开后会自动读取已有的使用记录，不用设置。
+从 [Releases](https://github.com/woodti/TokenUsage/releases/latest) 下载 DMG，把应用拖进“应用程序”。打开后会自动读取已有的使用记录，不用设置。
 
 ## 使用
 
@@ -59,4 +59,4 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 
 **以前用的是 QuotaBar？** 这是它的新版本，会自动带上原来的额度历史。Claude Code 需要重新接入一次。
 
-[反馈问题](https://github.com/woodti/QuotaBar/issues) · MIT 许可
+[反馈问题](https://github.com/woodti/TokenUsage/issues) · MIT 许可

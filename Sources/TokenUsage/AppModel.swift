@@ -43,7 +43,7 @@ enum Page: String, CaseIterable, Identifiable {
 @MainActor @Observable
 final class AppModel {
     static let shared = AppModel(demo: CommandLine.arguments.contains("--demo"))
-    static let website = URL(string: "https://github.com/woodti/QuotaBar")!
+    static let website = URL(string: "https://github.com/woodti/TokenUsage")!
 
     let isDemo: Bool
     private(set) var report: Report?
