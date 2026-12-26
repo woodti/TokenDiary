@@ -32,7 +32,17 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 
 需要 Apple 芯片的 Mac，macOS 26 或更新版本。
 
-从 [Releases](https://github.com/woodti/TokenDiary/releases/latest) 下载 DMG，把应用拖进“应用程序”。打开后会自动读取已有的使用记录，不用设置。
+用 Homebrew：
+
+```sh
+brew install --cask woodti/tap/tokendiary
+```
+
+或者从 [Releases](https://github.com/woodti/TokenDiary/releases/latest) 下载 DMG，把应用拖进“应用程序”。
+
+打开后会自动读取已有的使用记录，不用设置。
+
+系统还没到 macOS 26？可以继续用旧版 [QuotaBar 0.2.8](https://github.com/woodti/TokenDiary/releases/tag/v0.2.8)，它只显示剩余额度。
 
 ## 使用
 
