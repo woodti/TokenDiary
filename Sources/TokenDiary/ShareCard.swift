@@ -1,7 +1,7 @@
 import AppKit
 import CoreImage.CIFilterBuiltins
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 import UniformTypeIdentifiers
 
 enum CardTheme: String, CaseIterable, Identifiable {
@@ -178,7 +178,7 @@ struct ShareCard: View {
         HStack(spacing: 12) {
             if let icon = NSImage(named: "AppIcon") { Image(nsImage: icon).resizable().frame(width: 46, height: 46) }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Token 用量").font(.system(size: 17, weight: .semibold))
+                Text("Token 日记").font(.system(size: 17, weight: .semibold))
                 Text("扫码看看你用了多少").font(.system(size: 14)).opacity(0.7)
             }
             Spacer()

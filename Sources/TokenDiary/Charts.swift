@@ -1,6 +1,6 @@
 import Charts
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
 private let chinese = Locale(identifier: "zh_CN")
 

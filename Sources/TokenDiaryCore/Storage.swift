@@ -5,7 +5,7 @@ public struct Storage: Sendable {
     public var directory: URL
     public init(directory: URL) { self.directory = directory }
 
-    public static let standard = Storage(directory: support.appendingPathComponent("TokenUsage", isDirectory: true))
+    public static let standard = Storage(directory: support.appendingPathComponent("TokenDiary", isDirectory: true))
     /// 前身 QuotaBar 的数据，只读取一次额度历史，不修改也不删除。
     public static let legacy = Storage(directory: support.appendingPathComponent("QuotaBar", isDirectory: true))
     private static var support: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0] }
@@ -76,7 +76,7 @@ public enum ClaudeBridge {
             let original = try Data(contentsOf: settingsURL)
             guard let parsed = try? JSONSerialization.jsonObject(with: original) as? [String: Any] else { throw UsageError("Claude 设置文件格式无效，没有改动") }
             settings = parsed
-            let backup = settingsURL.appendingPathExtension("tokenusage-backup-\(UUID().uuidString)")
+            let backup = settingsURL.appendingPathExtension("tokendiary-backup-\(UUID().uuidString)")
             try original.write(to: backup, options: .withoutOverwriting)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: backup.path)
         }

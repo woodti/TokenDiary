@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
-struct TokenUsageApp: App {
+struct TokenDiaryApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model = AppModel.shared
 
     var body: some Scene {
-        Window("Token 用量", id: "main") {
+        Window("Token 日记", id: "main") {
             MainView()
                 .environment(model)
                 .frame(minWidth: 860, minHeight: 560)

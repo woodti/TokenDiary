@@ -30,4 +30,4 @@ assignees: ""
 
 - macOS 版本：
 - 芯片（M1/M2/M3/M4）：
-- Token 用量 版本：
+- Token 日记 版本：

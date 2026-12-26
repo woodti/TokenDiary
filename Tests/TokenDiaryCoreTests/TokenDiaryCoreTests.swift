@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-@testable import TokenUsageCore
+@testable import TokenDiaryCore
 
 private func temporaryFolder() throws -> URL {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("TokenUsageTests-" + UUID().uuidString)
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("TokenDiaryTests-" + UUID().uuidString)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }

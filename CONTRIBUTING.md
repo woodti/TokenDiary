@@ -9,7 +9,7 @@
 ```sh
 swift build
 swift test
-swift run TokenUsage --demo
+swift run TokenDiary --demo
 ```
 
 提交 PR 时说明问题、修改后的行为和验证方式。涉及数据解析或缓存新鲜度时，请加入有意义的测试。不要上传真实账户快照、会话正文、token、Cookie、证书私钥或 `.env`。

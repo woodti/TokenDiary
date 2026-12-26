@@ -2,8 +2,8 @@
 
 开源（MIT），免费，通过 GitHub Release DMG 和 Homebrew 分发。纯 Swift，无第三方依赖。
 
-- `TokenUsageCore`：日志解析、SQLite、统计、定价、额度。不依赖界面。
-- `TokenUsage`：SwiftUI 界面、菜单栏、分享卡片。
+- `TokenDiaryCore`：日志解析、SQLite、统计、定价、额度。不依赖界面。
+- `TokenDiary`：SwiftUI 界面、菜单栏、分享卡片。
 
 ## 数据流
 
@@ -48,7 +48,7 @@
 
 ## 存储
 
-`~/Library/Application Support/TokenUsage/`，目录权限 0700。
+`~/Library/Application Support/TokenDiary/`，目录权限 0700。
 
 `usage.sqlite`（WAL，`PRAGMA user_version` 为结构版本，当前 1）：
 
@@ -74,7 +74,7 @@
 ```sh
 swift test
 ./scripts/build-app.sh
-open -n dist/TokenUsage.app --args --demo          # 虚构数据；加 --dark 深色，加 --panel 显示菜单栏面板
+open -n dist/TokenDiary.app --args --demo          # 虚构数据；加 --dark 深色，加 --panel 显示菜单栏面板
 ```
 
 发布：设置 `VERSION` 和 `NOTARY_PROFILE` 后运行 `build-app.sh`，会公证并生成 DMG。

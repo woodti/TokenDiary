@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 import Testing
-@testable import TokenUsageCore
+@testable import TokenDiaryCore
 
 /// 拼 protobuf 测试数据用的最小编码器。
 private enum Proto {
@@ -51,7 +51,7 @@ private func conversation(_ calls: [[UInt8]], at url: URL) throws {
 
 @Suite struct StoreReaderTests {
     private func folder() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TokenUsageStores-" + UUID().uuidString)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TokenDiaryStores-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

@@ -1,5 +1,5 @@
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
 struct MainView: View {
     @Environment(AppModel.self) private var model
@@ -19,7 +19,7 @@ struct MainView: View {
         }
         .onAppear { NSApp.setActivationPolicy(.regular) }
         .sheet(isPresented: $model.isSharing) { ShareSheet() }
-        .alert("Token 用量", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
+        .alert("Token 日记", isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })) {
             Button("好") {}
         } message: { Text(model.alert ?? "") }
     }

@@ -1,6 +1,6 @@
 import Charts
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
 struct MenuPanel: View {
     @Environment(AppModel.self) private var model

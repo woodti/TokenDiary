@@ -1,5 +1,5 @@
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
 struct QuotaSection: View {
     @Environment(AppModel.self) private var model

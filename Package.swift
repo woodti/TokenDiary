@@ -2,16 +2,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "TokenUsage",
+    name: "TokenDiary",
     defaultLocalization: "zh-Hans",
     platforms: [.macOS(.v26)],
     products: [
-        .library(name: "TokenUsageCore", targets: ["TokenUsageCore"]),
-        .executable(name: "TokenUsage", targets: ["TokenUsage"]),
+        .library(name: "TokenDiaryCore", targets: ["TokenDiaryCore"]),
+        .executable(name: "TokenDiary", targets: ["TokenDiary"]),
     ],
     targets: [
-        .target(name: "TokenUsageCore", linkerSettings: [.linkedLibrary("sqlite3")]),
-        .executableTarget(name: "TokenUsage", dependencies: ["TokenUsageCore"]),
-        .testTarget(name: "TokenUsageCoreTests", dependencies: ["TokenUsageCore"]),
+        .target(name: "TokenDiaryCore", linkerSettings: [.linkedLibrary("sqlite3")]),
+        .executableTarget(name: "TokenDiary", dependencies: ["TokenDiaryCore"]),
+        .testTarget(name: "TokenDiaryCoreTests", dependencies: ["TokenDiaryCore"]),
     ]
 )

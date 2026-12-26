@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/icon.png" width="112" alt="Token 用量图标"></p>
-<h1 align="center">Token 用量 · TokenUsage</h1>
-<p align="center">看清 Claude Code、Codex、Antigravity 和 OpenCode 用了多少 token、花在哪、还剩多少额度。</p>
+<p align="center"><img src="docs/icon.png" width="112" alt="Token 日记图标"></p>
+<h1 align="center">Token 日记 · TokenDiary</h1>
+<p align="center"><b>专为 Mac 打造的 AI 用量统计</b><br>看清 Claude Code、Codex、Antigravity 和 OpenCode 用了多少 token、花在哪、还剩多少额度。</p>
 
 ![主界面（演示数据）](docs/images/overview.png)
 
@@ -32,7 +32,7 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 
 需要 Apple 芯片的 Mac，macOS 26 或更新版本。
 
-从 [Releases](https://github.com/woodti/TokenUsage/releases/latest) 下载 DMG，把应用拖进“应用程序”。打开后会自动读取已有的使用记录，不用设置。
+从 [Releases](https://github.com/woodti/TokenDiary/releases/latest) 下载 DMG，把应用拖进“应用程序”。打开后会自动读取已有的使用记录，不用设置。
 
 ## 使用
 
@@ -59,4 +59,4 @@ Claude、ChatGPT、Gemini 应用里的普通聊天不会在本机留下 token �
 
 **以前用的是 QuotaBar？** 这是它的新版本，会自动带上原来的额度历史。Claude Code 需要重新接入一次。
 
-[反馈问题](https://github.com/woodti/TokenUsage/issues) · MIT 许可
+[反馈问题](https://github.com/woodti/TokenDiary/issues) · MIT 许可

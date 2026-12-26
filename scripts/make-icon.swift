@@ -3,10 +3,10 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-/// 程序化生成 Token 用量图标：用量环 + 三根柱子。
+/// 程序化生成 Token 日记图标：用量环 + 三根柱子。
 let root = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
 let resourcesDir = root.appendingPathComponent("Resources", isDirectory: true)
-let iconsetDir = FileManager.default.temporaryDirectory.appendingPathComponent("TokenUsage-\(UUID().uuidString).iconset", isDirectory: true)
+let iconsetDir = FileManager.default.temporaryDirectory.appendingPathComponent("TokenDiary-\(UUID().uuidString).iconset", isDirectory: true)
 let outputICNS = resourcesDir.appendingPathComponent("AppIcon.icns")
 try FileManager.default.createDirectory(at: resourcesDir, withIntermediateDirectories: true)
 try FileManager.default.createDirectory(at: iconsetDir, withIntermediateDirectories: true)

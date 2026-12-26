@@ -6,18 +6,18 @@ CONFIG="${1:-release}"
 VERSION="${VERSION:-1.0.0}"
 BUILD="${BUILD:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
 DIST="$PWD/dist"
-APP="$DIST/TokenUsage.app"
+APP="$DIST/TokenDiary.app"
 
 if [[ ! -f Resources/AppIcon.icns && -f scripts/make-icon.swift ]]; then
     swift scripts/make-icon.swift
 fi
 
-swift build -c "$CONFIG" --arch arm64 --product TokenUsage
+swift build -c "$CONFIG" --arch arm64 --product TokenDiary
 BIN_DIR="$(swift build -c "$CONFIG" --arch arm64 --show-bin-path)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN_DIR/TokenUsage" "$APP/Contents/MacOS/TokenUsage"
+cp "$BIN_DIR/TokenDiary" "$APP/Contents/MacOS/TokenDiary"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 cp -R Resources/zh-Hans.lproj Resources/en.lproj "$APP/Contents/Resources/"
 if [[ -f Resources/AppIcon.icns ]]; then
@@ -53,7 +53,7 @@ notarize_item() {
 
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     [[ -n "$SIGN_IDENTITY" ]] || { echo "公证需要 Developer ID Application 证书" >&2; exit 1; }
-    ZIP="$DIST/TokenUsage-$VERSION.zip"
+    ZIP="$DIST/TokenDiary-$VERSION.zip"
     rm -f "$ZIP"
     ditto -c -k --keepParent "$APP" "$ZIP"
     notarize_item "$ZIP"
@@ -62,11 +62,11 @@ if [[ -n "${NOTARY_PROFILE:-}" ]]; then
 
     STAGE="$(mktemp -d)"
     trap 'rm -rf "$STAGE"' EXIT
-    ditto "$APP" "$STAGE/TokenUsage.app"
+    ditto "$APP" "$STAGE/TokenDiary.app"
     ln -s /Applications "$STAGE/Applications"
-    DMG="$DIST/TokenUsage-$VERSION-arm64.dmg"
+    DMG="$DIST/TokenDiary-$VERSION-arm64.dmg"
     rm -f "$DMG"
-    hdiutil create -quiet -volname "Token 用量 $VERSION" -srcfolder "$STAGE" -format UDZO -ov "$DMG"
+    hdiutil create -quiet -volname "Token 日记 $VERSION" -srcfolder "$STAGE" -format UDZO -ov "$DMG"
     codesign --force --sign "$SIGN_IDENTITY" --timestamp "$DMG"
     notarize_item "$DMG"
     xcrun stapler staple -q "$DMG"

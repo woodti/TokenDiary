@@ -64,7 +64,7 @@ public enum CodexClient {
             }
             throw UsageError("Codex 响应超时，稍后会自动重试")
         }
-        try send(["id": 1, "method": "initialize", "params": ["clientInfo": ["name": "tokenusage", "title": "Token Usage", "version": "1"]]])
+        try send(["id": 1, "method": "initialize", "params": ["clientInfo": ["name": "tokendiary", "title": "Token Diary", "version": "1"]]])
         let hello = try JSONSerialization.jsonObject(with: response(id: 1)) as? [String: Any]
         guard hello?["error"] == nil else { throw UsageError("Codex 初始化失败，请升级 Codex") }
         try send(["method": "initialized"])

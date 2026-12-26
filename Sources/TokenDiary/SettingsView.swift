@@ -1,5 +1,5 @@
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model

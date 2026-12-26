@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import ServiceManagement
 import SwiftUI
-import TokenUsageCore
+import TokenDiaryCore
 import UniformTypeIdentifiers
 
 enum MenuBarStyle: String, CaseIterable, Identifiable {
@@ -43,7 +43,7 @@ enum Page: String, CaseIterable, Identifiable {
 @MainActor @Observable
 final class AppModel {
     static let shared = AppModel(demo: CommandLine.arguments.contains("--demo"))
-    static let website = URL(string: "https://github.com/woodti/TokenUsage")!
+    static let website = URL(string: "https://github.com/woodti/TokenDiary")!
 
     let isDemo: Bool
     private(set) var report: Report?
@@ -218,7 +218,7 @@ final class AppModel {
         guard let engine else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = "Token 用量.csv"
+        panel.nameFieldStringValue = "Token 日记.csv"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task {
             do { try await engine.csv().write(to: url, atomically: true, encoding: .utf8) }
@@ -231,7 +231,7 @@ final class AppModel {
         set {
             do {
                 if newValue { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                if SMAppService.mainApp.status == .requiresApproval { alert = "请在系统设置 → 通用 → 登录项里允许 Token 用量。" }
+                if SMAppService.mainApp.status == .requiresApproval { alert = "请在系统设置 → 通用 → 登录项里允许 Token 日记。" }
             } catch { alert = "登录项设置失败：\(error.localizedDescription)" }
         }
     }
