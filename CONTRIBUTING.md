@@ -20,6 +20,6 @@ swift run TokenDiary --demo
 
 ## 发布
 
-正式发布仅包含 Apple Silicon 的已公证 DMG。CI 产物未公证，不能作为公开安装包。发布者应使用自己的 Developer ID Application 证书、公证并验证 Gatekeeper；GitHub Release 只上传最终 DMG，校验文件可作为可选附加资产，不上传临时 ZIP 或源码压缩包。
+正式发布仅包含 Apple Silicon 的已公证 DMG。发布在本机完成：使用自己的 Developer ID Application 证书、公证并验证 Gatekeeper；GitHub Release 只上传最终 DMG，校验文件可作为可选附加资产，不上传临时 ZIP 或源码压缩包。
 
 本地打包：`./scripts/build-app.sh`，发布步骤见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
